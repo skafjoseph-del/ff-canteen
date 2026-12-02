@@ -285,7 +285,7 @@
 <body>
 <header class="tick-chrome">
   <h1>Food Farmacy · Canteen Tick</h1>
-  <div class="sub">Thu 3 Dec 2026 · 7 orders · tap to tick off<br><span id="lastPull"></span></div>
+  <div class="sub">Thu 3 Dec 2026 · 9 orders · tap to tick off<br><span id="lastPull"></span></div>
   <div class="tabs">
     <button class="tab active" data-view="prep-recess" type="button">Recess Prep</button>
     <button class="tab" data-view="prep-lunch" type="button">Lunch Prep</button>
@@ -336,7 +336,7 @@
 
 <script>
 const STORAGE_KEY = 'ff-canteen-tick-2026-12-03-v1';
-const LAST_PULL = 'Wed 2 Dec 2026, 12:20pm AEDT'; // update on every Bopple pull
+const LAST_PULL = 'Thu 3 Dec 2026, 8:10am AEDT'; // update on every Bopple pull
 // FF Checklist ticks live in this same object as "checklist:<item name>".
 // Bump STORAGE_KEY each new pull so old ticks reset.
 // Service for a line: explicit "lunch"/"recess" in that line's notes wins, then the
@@ -468,6 +468,12 @@ const PEOPLE = [
     { id:"27076368-juicies-tube-tropical-0", qty:1, name:"Juicies Tube (Tropical)", child:"Elijah" },
     { id:"27076368-pasta-napolitana-sauce-whole-wheat-1", qty:1, name:"Pasta & Napolitana Sauce (Whole Wheat)", child:"Elijah" },
   ]},
+  { id:'27083718', orderId:'27083718', dockets:['dockets/27083718.svg'], name:"Zivan", parent:"Belinda Muller", pickup:"Wed 2 ASAP", orderNotes:"Zivan Muller", items:[
+    { id:"27083718-fresh-fruit-mix-0", qty:1, name:"Fresh Fruit Mix", child:"Zivan" },
+    { id:"27083718-hemp-cheese-tomato-toastie-1", qty:1, name:"Hemp Cheese & Tomato Toastie", child:"Zivan" },
+    { id:"27083718-loco-love-chewy-caramel-2", qty:1, name:"Loco Love (Chewy Caramel)", child:"Zivan" },
+    { id:"27083718-nudi-juice-200ml-tropical-3", qty:1, name:"Nudi Juice 200ml (Tropical)", child:"Zivan" },
+  ]},
   { id:'27070016', orderId:'27070016', dockets:['dockets/27070016.svg'], name:"Maja Rees", parent:"Joel Rees", pickup:"Thu 3 9:00am", orderNotes:"Maja - Kindy", items:[
     { id:"27070016-juicies-100ml-watermelon-0", qty:1, name:"Juicies 100ml - Watermelon", child:"Maja" },
     { id:"27070016-sausage-roll-1", qty:1, name:"Sausage Roll", child:"Maja" },
@@ -489,6 +495,12 @@ const PEOPLE = [
   ]},
   { id:'27070488', orderId:'27070488', dockets:['dockets/27070488.svg'], name:"Oscar Roki", parent:"Luke Roki", pickup:"Thu 3 10:45am", orderNotes:"Oscar Roki", items:[
     { id:"27070488-juicies-tube-wildberry-0", qty:1, name:"Juicies Tube (Wildberry)", lineNotes:"Oscar Roki", child:"Oscar" },
+  ]},
+  { id:'27091242', orderId:'27091242', dockets:['dockets/27091242.svg'], name:"Catarina & Antoine", parent:"Camila Ito Skaf", pickup:"Thu 3 11:00am", orderNotes:"Catarina and Antoine", items:[
+    { id:"27091242-acai-cup-0-catarina", qty:1, name:"Acai Cup", child:"Catarina" },
+    { id:"27091242-acai-cup-0-antoine", qty:1, name:"Acai Cup", child:"Antoine" },
+    { id:"27091242-nacho-bowl-1-catarina", qty:1, name:"Nacho Bowl", child:"Catarina" },
+    { id:"27091242-nacho-bowl-1-antoine", qty:1, name:"Nacho Bowl", child:"Antoine" },
   ]},
   { id:'27070380', orderId:'27070380', dockets:['dockets/27070380.svg'], name:"Abigail & Mario", parent:"Karin Gonzalez", pickup:"Thu 3 1:00pm", items:[
     { id:"27070380-gf-banana-bread-0", qty:1, name:"GF Banana Bread", lineNotes:"Mario P", child:"Mario" },
