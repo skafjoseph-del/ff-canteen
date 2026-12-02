@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="Canteen Tick"/>
-<title>FF Canteen Tick · 26 Nov 2026</title>
+<title>FF Canteen Tick · 3 Dec 2026</title>
 <style>
   :root {
     --bg: #f4f1ea; --card: #fff; --ink: #1c1917; --muted: #78716c;
@@ -285,7 +285,7 @@
 <body>
 <header class="tick-chrome">
   <h1>Food Farmacy · Canteen Tick</h1>
-  <div class="sub">Thu 3 Dec 2026 · 6 orders · tap to tick off<br><span id="lastPull"></span></div>
+  <div class="sub">Thu 3 Dec 2026 · 7 orders · tap to tick off<br><span id="lastPull"></span></div>
   <div class="tabs">
     <button class="tab active" data-view="prep-recess" type="button">Recess Prep</button>
     <button class="tab" data-view="prep-lunch" type="button">Lunch Prep</button>
@@ -309,7 +309,7 @@
   <button type="button" id="btnReport">Generate observation report</button>
 </header>
 <main id="list"></main>
-<footer class="tick-footer">Food Farmacy canteen · Thu 26 Nov 2026 · ticks and service moves save on this phone</footer>
+<footer class="tick-footer">Food Farmacy canteen · Thu 3 Dec 2026 · ticks and service moves save on this phone</footer>
 
 <section id="reportPage" aria-label="Observations report">
   <div class="report-top">
@@ -464,6 +464,10 @@ function expandPeople(people){
   }
 }
 const PEOPLE = [
+  { id:'27076368', orderId:'27076368', dockets:['dockets/27076368.svg'], name:"Elijah", parent:"Diane Lapuz Hope", pickup:"Wed 2 ASAP", orderNotes:"Staff order", items:[
+    { id:"27076368-juicies-tube-tropical-0", qty:1, name:"Juicies Tube (Tropical)", child:"Elijah" },
+    { id:"27076368-pasta-napolitana-sauce-whole-wheat-1", qty:1, name:"Pasta & Napolitana Sauce (Whole Wheat)", child:"Elijah" },
+  ]},
   { id:'27070016', orderId:'27070016', dockets:['dockets/27070016.svg'], name:"Maja Rees", parent:"Joel Rees", pickup:"Thu 3 9:00am", orderNotes:"Maja - Kindy", items:[
     { id:"27070016-juicies-100ml-watermelon-0", qty:1, name:"Juicies 100ml - Watermelon", child:"Maja" },
     { id:"27070016-sausage-roll-1", qty:1, name:"Sausage Roll", child:"Maja" },
@@ -584,16 +588,11 @@ function aggregateChecklist(){
 }
 // Buy-list rows on the FF Checklist. Item name only. Ticks share the weekly storage key.
 const RESTOCK_TO_BUY = [
-  'Disposable bowls',
-  'Disposable spoons',
-  'Cutlery kits',
   'Detergent',
-  'Paper towel',
   'Corn chips',
   'Tomato sauce (extra)',
   'Lettuce (extra)',
-  'Cutlery',
-  'Disposable plates',
+  'Small paper cups (for chickpea puffs)',
 ];
 function restockKey(name){ return 'restock:' + name; }
 function restockHtml(){
