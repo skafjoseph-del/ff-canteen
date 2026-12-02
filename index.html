@@ -285,7 +285,7 @@
 <body>
 <header class="tick-chrome">
   <h1>Food Farmacy · Canteen Tick</h1>
-  <div class="sub">Thu 26 Nov 2026 · 13 orders · tap to tick off<br><span id="lastPull"></span></div>
+  <div class="sub">Thu 3 Dec 2026 · 6 orders · tap to tick off<br><span id="lastPull"></span></div>
   <div class="tabs">
     <button class="tab active" data-view="prep-recess" type="button">Recess Prep</button>
     <button class="tab" data-view="prep-lunch" type="button">Lunch Prep</button>
@@ -335,8 +335,8 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'ff-canteen-tick-2026-11-26-v1';
-const LAST_PULL = 'Wed 25 Nov 2026, 3:47pm AEDT'; // update on every Bopple pull
+const STORAGE_KEY = 'ff-canteen-tick-2026-12-03-v1';
+const LAST_PULL = 'Wed 2 Dec 2026, 12:20pm AEDT'; // update on every Bopple pull
 // FF Checklist ticks live in this same object as "checklist:<item name>".
 // Bump STORAGE_KEY each new pull so old ticks reset.
 // Service for a line: explicit "lunch"/"recess" in that line's notes wins, then the
@@ -464,63 +464,35 @@ function expandPeople(people){
   }
 }
 const PEOPLE = [
-  { id:'26931081', orderId:'26931081', dockets:['dockets/26931081.svg'], name:"Diane Lapuz Hope", parent:"Diane Lapuz Hope (staff complimentary)", pickup:"Thu 26 9:00am", items:[
-    { id:"26931081-juicies-tube-lemonade-0", qty:1, name:"Juicies Tube (Lemonade)" },
-    { id:"26931081-pasta-napolitana-sauce-whole-wheat-1", qty:1, name:"Pasta & Napolitana Sauce (Whole Wheat)" },
+  { id:'27070016', orderId:'27070016', dockets:['dockets/27070016.svg'], name:"Maja Rees", parent:"Joel Rees", pickup:"Thu 3 9:00am", orderNotes:"Maja - Kindy", items:[
+    { id:"27070016-juicies-100ml-watermelon-0", qty:1, name:"Juicies 100ml - Watermelon", child:"Maja" },
+    { id:"27070016-sausage-roll-1", qty:1, name:"Sausage Roll", child:"Maja" },
   ]},
-  { id:'26932659', orderId:'26932659', dockets:['dockets/26932659.svg'], name:"Maja Rees", parent:"Joel Rees", pickup:"Thu 26 9:00am", items:[
-    { id:"26932659-juicies-100ml-watermelon-0", qty:1, name:"Juicies 100ml - Watermelon", child:"Maja" },
-    { id:"26932659-pies-peppersteak-1", qty:1, name:"Pies (Peppersteak)", child:"Maja" },
+  { id:'27070234', orderId:'27070234', dockets:['dockets/27070234.svg'], name:"Chloe & Matthias", parent:"Karina Mora", pickup:"Thu 3 10:00am", items:[
+    { id:"27070234-gf-banana-blueberry-bread-0", qty:1, name:"GF Banana Blueberry Bread" },
+    { id:"27070234-gf-banana-bread-1", qty:1, name:"GF Banana Bread" },
+    { id:"27070234-sausage-roll-2", qty:1, name:"Sausage Roll" },
   ]},
-  { id:'26933626', orderId:'26933626', dockets:['dockets/26933626.svg'], name:"Haon & Paul", parent:"JaeDeok Yu", pickup:"Thu 26 10:00am", items:[
-    { id:"26933626-nacho-bowl-0", qty:1, name:"Nacho Bowl" },
+  { id:'27070841', orderId:'27070841', dockets:['dockets/27070841.svg'], name:"Hannah & Koen", parent:"Bronwyn Stafford", pickup:"Thu 3 10:30am", orderNotes:"Stafford", items:[
+    { id:"27070841-acai-cup-0", qty:1, name:"Acai Cup", lineNotes:"Koen lunch , no granola on top if possible.", child:"Koen" },
+    { id:"27070841-juicies-tube-wildberry-1-hannah", qty:1, name:"Juicies Tube (Wildberry)", lineNotes:"Hannah and Koen for recess", child:"Hannah" },
+    { id:"27070841-juicies-tube-wildberry-1-koen", qty:1, name:"Juicies Tube (Wildberry)", lineNotes:"Hannah and Koen for recess", child:"Koen" },
+    { id:"27070841-pies-creamy-mushroom-2", qty:1, name:"Pies (Creamy Mushroom)", lineNotes:"Hannah", child:"Hannah" },
+    { id:"27070841-tempeh-chips-sea-weed-3", qty:1, name:"Tempeh Chips (Sea Weed)", lineNotes:"Hannah", child:"Hannah" },
   ]},
-  { id:'26934296', orderId:'26934296', dockets:['dockets/26934296.svg'], name:"Chloe & Matthias", parent:"Karina Mora", pickup:"Thu 26 10:00am", items:[
-    { id:"26934296-gf-banana-blueberry-bread-0", qty:1, name:"GF Banana Blueberry Bread" },
-    { id:"26934296-gf-banana-bread-1", qty:1, name:"GF Banana Bread" },
-    { id:"26934296-sausage-roll-2", qty:1, name:"Sausage Roll" },
+  { id:'27070947', orderId:'27070947', dockets:['dockets/27070947.svg'], name:"Abigail & Ruth", parent:"Asmitra Musk", pickup:"Thu 3 10:30am", items:[
+    { id:"27070947-juicies-tube-wildberry-0", qty:1, name:"Juicies Tube (Wildberry)" },
   ]},
-  { id:'26937662', orderId:'26937662', dockets:['dockets/26937662.svg'], name:"Hannah Deves", parent:"Alexis Deves", pickup:"Thu 26 10:00am", orderNotes:"Hannah Deves - Toronto", items:[
-    { id:"26937662-juicies-tube-lemonade-0", qty:1, name:"Juicies Tube (Lemonade)", lineNotes:"Hannah Deves - Toronto", child:"Hannah" },
-    { id:"26937662-sausage-roll-1", qty:1, name:"Sausage Roll", lineNotes:"Hannah Deves - Toronto", child:"Hannah" },
+  { id:'27070488', orderId:'27070488', dockets:['dockets/27070488.svg'], name:"Oscar Roki", parent:"Luke Roki", pickup:"Thu 3 10:45am", orderNotes:"Oscar Roki", items:[
+    { id:"27070488-juicies-tube-wildberry-0", qty:1, name:"Juicies Tube (Wildberry)", lineNotes:"Oscar Roki", child:"Oscar" },
   ]},
-  { id:'26934171', orderId:'26934171', dockets:['dockets/26934171.svg'], name:"ASMITRA MUSK", parent:"ASMITRA MUSK", pickup:"Thu 26 10:15am", items:[
-    { id:"26934171-juicies-100ml-watermelon-0", qty:2, name:"Juicies 100ml - Watermelon" },
-    { id:"26934171-sausage-roll-1", qty:1, name:"Sausage Roll" },
-    { id:"26934171-tempeh-chips-sea-weed-2", qty:1, name:"Tempeh Chips (Sea Weed)" },
-  ]},
-  { id:'26932848', orderId:'26932848', dockets:['dockets/26932848.svg'], name:"Hannah & Koen", parent:"Bronwyn Stafford", pickup:"Thu 26 10:30am", orderNotes:"Stafford", items:[
-    { id:"26932848-acai-cup-0", qty:1, name:"Acai Cup", lineNotes:"Koen lunch", child:"Koen" },
-    { id:"26932848-juicies-tube-wildberry-1-hannah", qty:1, name:"Juicies Tube (Wildberry)", lineNotes:"Hannah and Koen for recess", child:"Hannah" },
-    { id:"26932848-juicies-tube-wildberry-1-koen", qty:1, name:"Juicies Tube (Wildberry)", lineNotes:"Hannah and Koen for recess", child:"Koen" },
-    { id:"26932848-pies-creamy-mushroom-2", qty:1, name:"Pies (Creamy Mushroom)", lineNotes:"Hannah", child:"Hannah" },
-    { id:"26932848-tempeh-chips-sea-weed-3", qty:1, name:"Tempeh Chips (Sea Weed)", lineNotes:"Hannah", child:"Hannah" },
-  ]},
-  { id:'26934975', orderId:'26934975', dockets:['dockets/26934975.svg'], name:"Indi & Denali", parent:"Claudia Sheppard", pickup:"Thu 26 11:00am", items:[
-    { id:"26934975-nacho-bowl-0", qty:1, name:"Nacho Bowl", lineNotes:"Indi", child:"Indi" },
-    { id:"26934975-sausage-roll-1", qty:1, name:"Sausage Roll", lineNotes:"Denali", child:"Denali" },
-  ]},
-  { id:'26943032', orderId:'26943032', dockets:['dockets/26943032.svg'], name:"Ariana", parent:"Natasha Curnow", pickup:"Thu 26 11:00am", orderNotes:"Ariana Curnow TAS canteen order", items:[
-    { id:"26943032-acai-cup-0", qty:1, name:"Acai Cup", lineNotes:"Ariana recess", child:"Ariana" },
-    { id:"26943032-pasta-napolitana-sauce-whole-wheat-1", qty:1, name:"Pasta & Napolitana Sauce (Whole Wheat)", lineNotes:"Ariana lunch", child:"Ariana" },
-  ]},
-  { id:'26944617', orderId:'26944617', dockets:['dockets/26944617.svg'], name:"Tiana & Zion", parent:"Letitia Campbell", pickup:"Thu 26 11:00am", items:[
-    { id:"26944617-juicies-tube-lemonade-0", qty:2, name:"Juicies Tube (Lemonade)" },
-    { id:"26944617-pies-creamy-mushroom-1", qty:1, name:"Pies (Creamy Mushroom)" },
-    { id:"26944617-sausage-roll-2", qty:2, name:"Sausage Roll" },
-  ]},
-  { id:'26943559', orderId:'26943559', dockets:['dockets/26943559.svg'], name:"Oscar Roki", parent:"Luke Roki", pickup:"Thu 26 12:15pm", orderNotes:"Oscar Roki", items:[
-    { id:"26943559-juicies-tube-wildberry-0", qty:1, name:"Juicies Tube (Wildberry)", lineNotes:"Oscar Roki", child:"Oscar" },
-  ]},
-  { id:'26930983', orderId:'26930983', dockets:['dockets/26930983.svg'], name:"Abigail & Mario", parent:"Karin Gonzalez", pickup:"Thu 26 12:30pm", items:[
-    { id:"26930983-gf-banana-bread-0", qty:1, name:"GF Banana Bread", lineNotes:"Mario", child:"Mario" },
-    { id:"26930983-gf-oats-and-raisin-cookie-1", qty:1, name:"GF Oats and Raisin Cookie", lineNotes:"Abi", child:"Abigail (Abi)" },
-    { id:"26930983-nudi-juice-200ml-apple-2", qty:1, name:"Nudi Juice 200ml (Apple)", lineNotes:"No substitutes" },
-    { id:"26930983-pasta-napolitana-sauce-whole-wheat-3", qty:1, name:"Pasta & Napolitana Sauce (Whole Wheat)", lineNotes:"Mario no sauce and please add salt", child:"Mario" },
-    { id:"26930983-refried-beans-toastie-4", qty:1, name:"Refried Beans Toastie", lineNotes:"Abi", child:"Abigail (Abi)" },
-  ]},
-  { id:'26930181', orderId:'26930181', dockets:['dockets/26930181.svg'], name:"Luca Venturi", parent:"Mariana Venturi", pickup:"Thu 26 1:00pm", orderNotes:"Luca Venturi", items:[
-    { id:"26930181-chia-berry-cup-200ml-0", qty:1, name:"Chia Berry Cup 200ml", child:"Luca" },
+  { id:'27070380', orderId:'27070380', dockets:['dockets/27070380.svg'], name:"Abigail & Mario", parent:"Karin Gonzalez", pickup:"Thu 3 1:00pm", items:[
+    { id:"27070380-gf-banana-bread-0", qty:1, name:"GF Banana Bread", lineNotes:"Mario P", child:"Mario" },
+    { id:"27070380-gf-oats-and-raisin-cookie-1", qty:1, name:"GF Oats and Raisin Cookie", lineNotes:"Abigail P", child:"Abigail" },
+    { id:"27070380-juicies-tube-lemonade-2", qty:1, name:"Juicies Tube (Lemonade)", lineNotes:"Abigail P", child:"Abigail" },
+    { id:"27070380-nacho-bowl-3", qty:1, name:"Nacho Bowl", lineNotes:"Abigail P", child:"Abigail" },
+    { id:"27070380-nudi-juice-200ml-apple-4", qty:1, name:"Nudi Juice 200ml (Apple)", lineNotes:"Mario P", child:"Mario" },
+    { id:"27070380-pasta-napolitana-sauce-whole-wheat-5", qty:1, name:"Pasta & Napolitana Sauce (Whole Wheat)", lineNotes:"Mario P - no sauce. Oil and salt please.", child:"Mario" },
   ]},
 ];
 expandPeople(PEOPLE);
