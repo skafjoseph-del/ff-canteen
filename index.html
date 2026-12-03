@@ -225,7 +225,7 @@
   .restock-row input[type=checkbox] { margin-top: 0; }
   .tabs { flex-wrap: wrap; }
   .tab { font-size: 0.82rem; }
-  /* Five tabs: on phones, prep + checklist on the first row, handout on the second. */
+  /* Six tabs: on phones, three per row (prep, then handout + Credit Bank). */
   @media (max-width: 640px) {
     .tabs { gap: 6px; }
     .tab {
@@ -243,7 +243,39 @@
   body.mode-prep #btnReport,
   body.mode-checklist .search-wrap,
   body.mode-checklist .filters,
-  body.mode-checklist #btnReport { display: none; }
+  body.mode-checklist #btnReport,
+  body.mode-credit .filters,
+  body.mode-credit .progress,
+  body.mode-credit .bar,
+  body.mode-credit #btnReport { display: none; }
+
+  .credit-total {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .credit-total-label { font-weight: 800; font-size: 1rem; }
+  .credit-total-amt { font-weight: 900; font-size: 1.45rem; color: var(--accent); letter-spacing: -0.02em; }
+  .credit-entry { padding: 4px 0 6px; border-top: 1px solid var(--line); }
+  .credit-entry.used { opacity: 0.55; }
+  .credit-entry.used .credit-date,
+  .credit-entry.used .credit-strike { text-decoration: line-through; color: var(--muted); }
+  .credit-entry-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .credit-date { font-weight: 800; font-size: 0.92rem; }
+  .credit-used {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0;
+    font-size: 0.82rem; font-weight: 800; cursor: pointer; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .credit-used input { width: 26px; height: 26px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+  .credit-item-line { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 0.95rem; }
+  .credit-item-line span:last-child { font-weight: 700; white-space: nowrap; }
+  .credit-reason { margin-top: 4px; font-size: 0.82rem; color: var(--muted); }
+  .credit-docket { margin: 8px 0 2px; }
+  .credit-child-total {
+    display: flex; justify-content: space-between; gap: 8px;
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-weight: 800;
+  }
 
 
 
@@ -292,6 +324,7 @@
     <button class="tab" data-view="ff-checklist" type="button">FF Checklist</button>
     <button class="tab" data-view="handout-recess" type="button">11am recess</button>
     <button class="tab" data-view="handout-lunch" type="button">1pm lunch</button>
+    <button class="tab" data-view="credit-bank" type="button">Credit Bank</button>
   </div>
   <div class="search-wrap">
     <input id="search" type="search" placeholder="Search child, parent, or item…" autocomplete="off" enterkeyhint="search"/>
@@ -512,6 +545,10 @@ const PEOPLE = [
   ]},
 ];
 expandPeople(PEOPLE);
+// CREDIT BANK: persists across weekly pulls. Do not remove when swapping PEOPLE.
+// value is the unit price in AUD. Example entry (keep commented until a credit is real):
+// { id:'credit-YYYY-MM-DD-ORDERID', child:'Child Name', parent:'Parent Name', date:'YYYY-MM-DD', orderId:'ORDERID', items:[{qty:1, name:'Item name', value:1.00}], reason:'Absent, not picked up' },
+const CREDITS = [];
 document.getElementById('lastPull').textContent = 'Last pull: ' + LAST_PULL;
 let view = 'prep-recess';
 let searchQuery = '';
@@ -536,8 +573,19 @@ function loadObs(){
   return {};
 }
 function saveObs(){ localStorage.setItem(OBS_KEY, JSON.stringify(observations)); }
+const CREDIT_BANK_KEY = 'ff-canteen-credit-bank-v1';
+function loadCreditUsed(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(CREDIT_BANK_KEY) || '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return raw;
+  } catch { return {}; }
+}
+function saveCreditUsed(){ localStorage.setItem(CREDIT_BANK_KEY, JSON.stringify(creditUsed)); }
+let creditUsed = loadCreditUsed();
 function isPrepView(){ return view.startsWith('prep-'); }
 function isChecklistView(){ return view === 'ff-checklist'; }
+function isCreditView(){ return view === 'credit-bank'; }
 function serviceOfView(){ return view.endsWith('recess') ? 'recess' : 'lunch'; }
 function prepKey(svc, name){ return 'prep:' + svc + ':' + name; }
 function checklistKey(name){ return 'checklist:' + name; }
@@ -619,11 +667,132 @@ function restockHtml(){
   return `<h2 class="restock-head">Restock to buy</h2>${rows}`;
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function formatAud(n){
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  return '$' + v.toFixed(2);
+}
+function formatCreditDate(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return String(iso || '');
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return new Intl.DateTimeFormat('en-AU', {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
+  }).format(d);
+}
+function creditLineValue(item){
+  return (Number(item && item.qty) || 0) * (Number(item && item.value) || 0);
+}
+function creditEntryValue(entry){
+  return (entry.items || []).reduce((sum, item) => sum + creditLineValue(item), 0);
+}
+function creditIsUsed(entry){ return !!(entry && creditUsed[entry.id]); }
+function creditGrandTotal(){
+  return (CREDITS || []).reduce((sum, entry) => creditIsUsed(entry) ? sum : sum + creditEntryValue(entry), 0);
+}
+function creditGroups(){
+  const map = new Map();
+  for (const entry of CREDITS || []) {
+    const child = entry.child || 'Unknown';
+    if (!map.has(child)) map.set(child, { child, entries: [] });
+    map.get(child).entries.push(entry);
+  }
+  const groups = [...map.values()];
+  for (const g of groups) {
+    g.entries.sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
+  }
+  groups.sort((a, b) => a.child.localeCompare(b.child, 'en'));
+  return groups;
+}
+function filterCreditGroups(groups, q){
+  if (!q) return groups;
+  return groups.map(g => {
+    const childHit = g.child.toLowerCase().includes(q);
+    const parentHit = g.entries.some(e => String(e.parent || '').toLowerCase().includes(q));
+    if (childHit || parentHit) return g;
+    const entries = g.entries.filter(e => {
+      if (String(e.reason || '').toLowerCase().includes(q)) return true;
+      if (String(e.orderId || '').toLowerCase().includes(q)) return true;
+      return (e.items || []).some(it => String(it.name || '').toLowerCase().includes(q));
+    });
+    return entries.length ? { child: g.child, entries } : null;
+  }).filter(Boolean);
+}
+function creditParents(entries){
+  const names = [];
+  for (const e of entries) {
+    const p = String(e.parent || '').trim();
+    if (p && !names.includes(p)) names.push(p);
+  }
+  return names.join(' · ');
+}
+function creditDocketButton(entry){
+  const orderId = String(entry.orderId || '').trim();
+  if (!orderId) return '';
+  const path = 'dockets/' + orderId + '.svg';
+  return `<div class="credit-docket"><button type="button" class="btn-docket" data-dockets="${escapeHtml(JSON.stringify([path]))}" data-docket-name="${escapeHtml(entry.child || 'Credit')}">View docket</button></div>`;
+}
+function creditEntryHtml(entry){
+  const used = creditIsUsed(entry);
+  const items = (entry.items || []).map(it => {
+    const qty = Number(it.qty) || 0;
+    const unit = Number(it.value) || 0;
+    const line = creditLineValue(it);
+    const each = qty > 1 ? ` (${formatAud(unit)} each)` : '';
+    const label = qty + ' × ' + (it.name || '');
+    return `<div class="credit-item-line"><span>${escapeHtml(label)}</span><span>${escapeHtml(formatAud(line) + each)}</span></div>`;
+  }).join('');
+  return `<article class="credit-entry${used ? ' used' : ''}">
+    <div class="credit-entry-top">
+      <div class="credit-date">${escapeHtml(formatCreditDate(entry.date))}</div>
+      <label class="credit-used">
+        <input type="checkbox" data-credit-id="${escapeHtml(entry.id)}" ${used ? 'checked' : ''} aria-label="Used"/>
+        Used
+      </label>
+    </div>
+    <div class="credit-strike">
+      ${items}
+      ${entry.reason ? `<div class="credit-reason">${escapeHtml(entry.reason)}</div>` : ''}
+    </div>
+    ${creditDocketButton(entry)}
+  </article>`;
+}
+function renderCreditBank(list){
+  const total = formatAud(creditGrandTotal());
+  const q = searchQuery.trim().toLowerCase();
+  const groups = filterCreditGroups(creditGroups(), q);
+  const totalHtml = `<div class="credit-total"><span class="credit-total-label">Total credit</span><span class="credit-total-amt" id="creditGrandTotal">${total}</span></div>`;
+  if (!groups.length) {
+    const empty = (CREDITS || []).length
+      ? `No matches for “${escapeHtml(searchQuery.trim())}”`
+      : 'No credits yet';
+    list.innerHTML = totalHtml + `<div class="no-match">${empty}</div>`;
+    return;
+  }
+  const cards = groups.map(g => {
+    const held = g.entries.reduce((sum, entry) => creditIsUsed(entry) ? sum : sum + creditEntryValue(entry), 0);
+    const parent = creditParents(g.entries);
+    return `<section class="child">
+      <div class="child-head"><div class="child-head-text">
+        <div class="child-name">${escapeHtml(g.child)}</div>
+        ${parent ? `<div class="child-meta">Parent: ${escapeHtml(parent)}</div>` : ''}
+      </div></div>
+      ${g.entries.map(creditEntryHtml).join('')}
+      <div class="credit-child-total"><span>Credit</span><span>${formatAud(held)}</span></div>
+    </section>`;
+  }).join('');
+  list.innerHTML = totalHtml + cards;
+}
 function render(){
   const list=document.getElementById('list');
   document.body.classList.toggle('mode-prep', isPrepView());
   document.body.classList.toggle('mode-checklist', isChecklistView());
+  document.body.classList.toggle('mode-credit', isCreditView());
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===view));
+
+  if (isCreditView()) {
+    renderCreditBank(list);
+    return;
+  }
 
   if (isPrepView() || isChecklistView()) {
     const checklist = isChecklistView();
@@ -766,6 +935,16 @@ document.getElementById('list').addEventListener('change',e=>{
   const t=e.target; if(!t.matches('input[type=checkbox][data-id]')) return;
   if(t.checked) done[t.dataset.id]=true; else delete done[t.dataset.id];
   saveDone(); render();
+});
+document.getElementById('list').addEventListener('change', e => {
+  const t = e.target;
+  if (!t.matches('input[type=checkbox][data-credit-id]')) return;
+  const id = t.dataset.creditId;
+  if (!id) return;
+  if (t.checked) creditUsed[id] = true;
+  else delete creditUsed[id];
+  saveCreditUsed();
+  render();
 });
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{ view=btn.dataset.view; render(); }));
 
