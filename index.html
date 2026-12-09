@@ -317,7 +317,7 @@
 <body>
 <header class="tick-chrome">
   <h1>Food Farmacy · Canteen Tick</h1>
-  <div class="sub">Thu 10 Dec 2026 · 10 orders · tap to tick off<br><span id="lastPull"></span></div>
+  <div class="sub">Thu 10 Dec 2026 · 11 orders · tap to tick off<br><span id="lastPull"></span></div>
   <div class="tabs">
     <button class="tab active" data-view="prep-recess" type="button">Recess Prep</button>
     <button class="tab" data-view="prep-lunch" type="button">Lunch Prep</button>
@@ -369,7 +369,7 @@
 
 <script>
 const STORAGE_KEY = 'ff-canteen-tick-2026-12-10-v1';
-const LAST_PULL = 'Wed 9 Dec 2026, 12:23pm AEDT'; // update on every Bopple pull
+const LAST_PULL = 'Wed 9 Dec 2026, 3:02pm AEDT'; // update on every Bopple pull
 // FF Checklist ticks live in this same object as "checklist:<item name>".
 // Bump STORAGE_KEY each new pull so old ticks reset.
 // Service for a line: explicit "lunch"/"recess" in that line's notes wins, then the
@@ -418,6 +418,10 @@ function isIdentityOnly(text, bag){
   for (const w of words) {
     if (w.length === 1 || /^\d+$/.test(w)) continue;
     if (bag.has(w) || IDENTITY_WORDS.has(w)) continue;
+    // Shortened given name, e.g. "Abi" for Abigail. Three letters minimum so
+    // a real instruction word such as "no" is not swallowed.
+    const shortened = w.length >= 3 && [...bag].some(name => name.length > w.length && name.startsWith(w));
+    if (shortened) continue;
     return false;
   }
   return true;
@@ -543,6 +547,12 @@ const PEOPLE = [
   { id:'27203033', orderId:'27203033', dockets:['dockets/27203033.svg'], name:"Layla & Sophia", parent:"Kelly Keegan", pickup:"Thu 10 12:30pm", orderNotes:"Layla - nachos Sophia - pasta", items:[
     { id:"27203033-nacho-bowl-0", qty:1, name:"Nacho Bowl", child:"Layla" },
     { id:"27203033-pasta-napolitana-sauce-gluten-free-1", qty:1, name:"Pasta & Napolitana Sauce (Gluten-free)", child:"Sophia" },
+  ]},
+  { id:'27222009', orderId:'27222009', dockets:['dockets/27222009.svg'], name:"Abigail & Mario", parent:"Karin Gonzalez", pickup:"Thu 10 1:00pm", items:[
+    { id:"27222009-gf-banana-bread-0", qty:1, name:"GF Banana Bread", lineNotes:"Mario P", child:"Mario" },
+    { id:"27222009-juicies-tube-lemonade-1", qty:1, name:"Juicies Tube (Lemonade)", lineNotes:"Abi P", child:"Abigail" },
+    { id:"27222009-nudi-juice-200ml-apple-2", qty:1, name:"Nudi Juice 200ml (Apple)", lineNotes:"Mario P", child:"Mario" },
+    { id:"27222009-refried-beans-toastie-3", qty:1, name:"Refried Beans Toastie", lineNotes:"Abi P", child:"Abigail" },
   ]},
   { id:'27214440', orderId:'27214440', dockets:['dockets/27214440.svg'], name:"Rosanna Smith", parent:"Rosanna Smith", pickup:"Thu 10 1:00pm", items:[
     { id:"27214440-gf-buckwheat-choc-chip-cookie-0", qty:3, name:"GF Buckwheat Choc Chip Cookie" },
