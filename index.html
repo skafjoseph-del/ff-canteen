@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Canteen Tick"/>
+<title>FF Canteen Tick · 10 Dec 2026</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fff; --ink: #1c1917; --muted: #78716c;
+    --accent: #0f766e; --line: #e7e5e4; --warn: #9a3412;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink);
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    margin: -12px -12px 12px; padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 0.8rem; margin-bottom: 10px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    flex: 1; border: none; border-radius: 999px; padding: 12px 10px;
+    font-size: 0.95rem; font-weight: 600; background: #e7e5e4; color: var(--ink);
+  }
+  .tab.active { background: var(--accent); color: #fff; }
+  .progress {
+    margin-top: 10px; font-size: 0.9rem; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .bar { height: 8px; background: #e7e5e4; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .bar > span { display: block; height: 100%; background: var(--accent); width: 0%; transition: width .2s; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .actions button {
+    flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); font-size: 0.8rem; font-weight: 600;
+  }
+  .child {
+    background: var(--card); border-radius: 14px; padding: 12px 12px 8px;
+    margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .child.complete { opacity: 0.55; }
+  .child.missing { outline: 2px solid #f59e0b; }
+  .badge {
+    display: inline-block; font-size: 0.65rem; font-weight: 700;
+    background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 6px; margin-left: 6px;
+  }
+  .child-name { font-weight: 700; font-size: 1.05rem; }
+  .child-meta { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+  .item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 4px; border-top: 1px solid var(--line);
+    cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .item input { width: 26px; height: 26px; margin-top: 1px; flex-shrink: 0; accent-color: var(--accent); }
+  .item.done .label { text-decoration: line-through; color: var(--muted); }
+  .label { font-size: 0.98rem; line-height: 1.35; }
+  .label-col { flex: 1; min-width: 0; }
+  .qty { display: inline-block; min-width: 1.6em; font-weight: 700; color: var(--accent); margin-right: 4px; }
+  .special, .order-request, .prep-flag {
+    display: block; margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+    background: #ffedd5; border: 2px solid #ea580c; color: #9a3412;
+    font-size: 1rem; font-weight: 800; line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .special-kicker {
+    display: block; margin-bottom: 3px; font-size: 0.72rem; font-weight: 800;
+    letter-spacing: .06em; text-transform: uppercase; color: #c2410c;
+  }
+  .item.has-request { align-items: flex-start; background: #fff7ed; margin: 4px -6px; padding: 8px 6px; border-radius: 12px; }
+  .item.has-request .btn-move { margin-top: 6px; }
+  .order-request { margin: 8px 0 4px; }
+  .child.has-request { box-shadow: inset 6px 0 0 #ea580c; }
+  .item.done .special, .item.done .special-kicker, .prep-row.done .prep-flag { text-decoration: none; color: #9a3412; }
+  .item.done .special-kicker { color: #c2410c; }
+  .unit-tag {
+    display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 999px;
+    background: #f5f5f4; color: var(--muted); font-size: 0.72rem; font-weight: 800;
+    vertical-align: middle;
+  }
+  .item { align-items: center; }
+  .item-main {
+    display: flex; align-items: flex-start; gap: 12px;
+    flex: 1; min-width: 0; cursor: pointer;
+  }
+  .btn-move {
+    flex-shrink: 0; white-space: nowrap;
+    min-height: 44px; padding: 8px 12px; border-radius: 999px;
+    border: 1px solid var(--accent); background: #f0fdfa; color: var(--accent);
+    font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .btn-move:active { background: #ccfbf1; }
+  .moved-hint {
+    display: block; margin-top: 2px; font-size: 0.72rem; font-weight: 700; color: var(--accent);
+  }
+  
+  .search-wrap { margin-top: 10px; }
+  .search-wrap input {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--line); font-size: 1rem;
+    background: var(--card); color: var(--ink);
+  }
+  .search-wrap input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .no-match { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 0.95rem; }
+
+  
+  .obs-wrap { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .obs-wrap label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .obs-wrap textarea {
+    width: 100%; min-height: 56px; resize: vertical; padding: 10px;
+    border-radius: 10px; border: 1px solid var(--line); font-size: 0.92rem;
+    font-family: inherit; background: #fafaf9; color: var(--ink);
+  }
+  .obs-wrap textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: #fff; }
+  .obs-wrap textarea.has-text { background: #fff7ed; border-color: #fdba74; }
+  body.view-report header.tick-chrome,
+  body.view-report #list,
+  body.view-report footer.tick-footer { display: none; }
+  body.view-report #reportPage { display: block; }
+  #reportPage { display: none; padding: 16px 14px 40px; max-width: 720px; margin: 0 auto; }
+  #reportPage .report-top {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg); padding: 8px 0 12px; margin: -8px 0 8px;
+  }
+  #reportPage h1 {
+    margin: 10px 0 4px; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;
+  }
+  #reportPage .report-date { color: var(--muted); font-size: 0.95rem; margin-bottom: 14px; }
+  #reportPage h2 { font-size: 1.05rem; margin: 4px 0 10px; }
+  .request-entry .note { font-weight: 800; color: #9a3412; border-color: #ea580c; font-size: 1rem; }
+  #reportPage .report-empty {
+    background: var(--card); border: 1px dashed var(--line); border-radius: 14px;
+    padding: 28px 16px; text-align: center; color: var(--muted);
+  }
+  .obs-entry {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px; margin-bottom: 10px;
+  }
+  .obs-entry .who { font-weight: 800; font-size: 1.05rem; }
+  .obs-entry .who-meta { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+  .obs-entry .note {
+    margin-top: 10px; white-space: pre-wrap; line-height: 1.45;
+    background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 10px 12px;
+  }
+  .report-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .report-actions button {
+    flex: 1; min-width: 120px; padding: 12px; border-radius: 10px; border: none;
+    font-weight: 700; font-size: 0.9rem;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: #e7e5e4; color: var(--ink); }
+  #btnBackTick {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 0.9rem;
+  }
+
+  
+  .filters { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .filter-chip {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 8px 12px; font-size: 0.82rem; font-weight: 700;
+  }
+  .filter-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  
+
+  .child-tag {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e8f5f1;
+    color: #0d5c4d;
+    font-size: 0.72rem;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+
+  #btnReport {
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+
+  .prep-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 8px;
+  }
+  .prep-row.done { opacity: 0.55; }
+  .prep-row.done .prep-name { text-decoration: line-through; }
+  .prep-row.has-request {
+    background: #fff7ed; border-color: #ea580c; box-shadow: inset 6px 0 0 #ea580c;
+  }
+  .prep-qty {
+    min-width: 48px; height: 48px; border-radius: 12px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.1rem; flex-shrink: 0;
+  }
+  .prep-row.done .prep-qty { background: #a8a29e; }
+  .prep-body { flex: 1; min-width: 0; }
+  .prep-name { font-weight: 700; font-size: 1rem; display: block; padding-top: 12px; }
+  .prep-row.has-request .prep-name { padding-top: 4px; }
+  .prep-row input[type=checkbox] { width: 26px; height: 26px; margin-top: 11px; accent-color: var(--accent); flex-shrink: 0; }
+  .restock-head { font-size: 1.05rem; font-weight: 800; margin: 22px 4px 8px; }
+  .restock-row { align-items: center; }
+  .restock-row .prep-name { padding-top: 0; }
+  .restock-row input[type=checkbox] { margin-top: 0; }
+  .tabs { flex-wrap: wrap; }
+  .tab { font-size: 0.82rem; }
+  /* Six tabs: on phones, three per row (prep, then handout + Credit Bank). */
+  @media (max-width: 640px) {
+    .tabs { gap: 6px; }
+    .tab {
+      flex: 1 1 calc(33.333% - 6px);
+      padding: 10px 6px;
+      font-size: 0.75rem;
+      line-height: 1.2;
+      white-space: normal;
+    }
+  }
+  .chrome-handout .search-wrap,
+  .chrome-handout .filters,
+  .chrome-handout #btnReport,
+  body.mode-prep .search-wrap,
+  body.mode-prep #btnReport,
+  body.mode-checklist .search-wrap,
+  body.mode-checklist .filters,
+  body.mode-checklist #btnReport,
+  body.mode-credit .filters,
+  body.mode-credit .progress,
+  body.mode-credit .bar,
+  body.mode-credit #btnReport { display: none; }
+
+  .credit-total {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .credit-total-label { font-weight: 800; font-size: 1rem; }
+  .credit-total-amt { font-weight: 900; font-size: 1.45rem; color: var(--accent); letter-spacing: -0.02em; }
+  .credit-entry { padding: 4px 0 6px; border-top: 1px solid var(--line); }
+  .credit-entry.used { opacity: 0.55; }
+  .credit-entry.used .credit-date,
+  .credit-entry.used .credit-strike { text-decoration: line-through; color: var(--muted); }
+  .credit-entry-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .credit-date { font-weight: 800; font-size: 0.92rem; }
+  .credit-used {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0;
+    font-size: 0.82rem; font-weight: 800; cursor: pointer; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .credit-used input { width: 26px; height: 26px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+  .credit-item-line { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 0.95rem; }
+  .credit-item-line span:last-child { font-weight: 700; white-space: nowrap; }
+  .credit-reason { margin-top: 4px; font-size: 0.82rem; color: var(--muted); }
+  .credit-docket { margin: 8px 0 2px; }
+  .credit-child-total {
+    display: flex; justify-content: space-between; gap: 8px;
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-weight: 800;
+  }
+
+
+
+
+  .child-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+  .child-head-text { flex: 1; min-width: 140px; }
+  .btn-docket {
+    border: 1px solid var(--accent); background: #ecfdf5; color: var(--accent);
+    border-radius: 999px; padding: 6px 12px; font-size: 0.75rem; font-weight: 800;
+    white-space: nowrap; cursor: pointer;
+  }
+  .btn-docket:active { background: #d1fae5; }
+  #docketLightbox {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,.72); padding: 16px; overflow: auto;
+    align-items: flex-start; justify-content: center;
+  }
+  #docketLightbox.open { display: flex; }
+  #docketLightbox .lb-inner {
+    position: relative; background: #fff; border-radius: 14px;
+    padding: 14px; max-width: 720px; width: 100%; margin: auto;
+  }
+  #docketLightbox .lb-close {
+    position: absolute; top: 8px; right: 8px; width: 44px; height: 44px;
+    border: none; border-radius: 999px; background: #e7e5e4; color: #1c1917;
+    font-size: 1.4rem; font-weight: 800; cursor: pointer; line-height: 1;
+    z-index: 5; -webkit-tap-highlight-color: transparent;
+  }
+  #docketLightbox .lb-title { font-weight: 800; margin: 0 40px 10px 0; font-size: 1rem; }
+  #docketLightbox .lb-imgs { display: flex; flex-direction: column; gap: 12px; }
+  #docketLightbox img {
+    width: 100%; height: auto; border-radius: 10px; display: block;
+    background: #f5f5f4;
+  }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.7rem; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header class="tick-chrome">
+  <h1>Food Farmacy · Canteen Tick</h1>
+  <div class="sub">Thu 10 Dec 2026 · 11 orders · tap to tick off<br><span id="lastPull"></span></div>
+  <div class="tabs">
+    <button class="tab active" data-view="prep-recess" type="button">Recess Prep</button>
+    <button class="tab" data-view="prep-lunch" type="button">Lunch Prep</button>
+    <button class="tab" data-view="ff-checklist" type="button">FF Checklist</button>
+    <button class="tab" data-view="handout-recess" type="button">11am recess</button>
+    <button class="tab" data-view="handout-lunch" type="button">1pm lunch</button>
+    <button class="tab" data-view="credit-bank" type="button">Credit Bank</button>
+  </div>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search child, parent, or item…" autocomplete="off" enterkeyhint="search"/>
+  </div>
+  <div class="filters" role="group" aria-label="Completion filter">
+    <button type="button" class="filter-chip active" data-filter="all">All</button>
+    <button type="button" class="filter-chip" data-filter="incomplete">Incomplete</button>
+    <button type="button" class="filter-chip" data-filter="complete">Complete</button>
+  </div>
+  <div class="progress">
+    <span id="progText">0 / 0</span>
+    <span id="leftText"></span>
+  </div>
+  <div class="bar"><span id="progBar"></span></div>
+  <button type="button" id="btnReport">Generate observation report</button>
+</header>
+<main id="list"></main>
+<footer class="tick-footer">Food Farmacy canteen · Thu 10 Dec 2026 · ticks and service moves save on this phone</footer>
+
+<section id="reportPage" aria-label="Observations report">
+  <div class="report-top">
+    <button type="button" id="btnBackTick">← Back to tick list</button>
+  </div>
+  <h1>Observations</h1>
+  <div class="report-date" id="reportDate"></div>
+  <div id="reportEntries"></div>
+  <div class="report-actions">
+    <button type="button" class="btn-primary" id="btnCopyReport">Copy report</button>
+    <button type="button" class="btn-secondary" id="btnDownloadReport">Download .txt</button>
+  </div>
+</section>
+
+
+
+<div id="docketLightbox" aria-hidden="true">
+  <div class="lb-inner" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <button type="button" class="lb-close" id="lbClose" aria-label="Close">×</button>
+    <div class="lb-title" id="lbTitle">Docket</div>
+    <div class="lb-imgs" id="lbImgs"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'ff-canteen-tick-2026-12-10-v1';
+const LAST_PULL = 'Wed 9 Dec 2026, 3:02pm AEDT'; // update on every Bopple pull
+// FF Checklist ticks live in this same object as "checklist:<item name>".
+// Bump STORAGE_KEY each new pull so old ticks reset.
+// Service for a line: explicit "lunch"/"recess" in that line's notes wins, then the
+// product default (snacks → recess, everything else → lunch). Order notes are
+// ignored for service. Future pulls should store lineNotes/orderNotes and call
+// assignService — do not hard-code service from the product list alone.
+// Display is separate from service. A note is a staff instruction when it says
+// something besides who the food is for and which service it is. Name-only and
+// recess/lunch notes stay off the cards. The full original wording is shown.
+function explicitService(text){
+  if (!text) return null;
+  const s = String(text).toLowerCase();
+  const lunch = /\blunch\b/.test(s);
+  const recess = /\brecess\b/.test(s);
+  if (lunch === recess) return null;
+  return lunch ? 'lunch' : 'recess';
+}
+function productDefaultService(name){
+  const n = String(name || '').toLowerCase();
+  if (n.includes('banana') && n.includes('bread')) return 'recess'; // incl. Banana Blueberry Bread
+  if (n.includes('acai')) return 'recess';
+  if (n.includes('nudi')) return 'recess'; // also Nudie Juice
+  if (n.includes('juicies')) return 'recess';
+  if (n.includes('buckwheat')) return 'recess';
+  if (n.includes('parfait')) return 'recess';
+  if (n.includes('tempeh')) return 'recess';
+  if (n.includes('cookie') && n.includes('oat')) return 'recess';
+  if (n.includes('loco love')) return 'recess';
+  return 'lunch';
+}
+function assignService(name, lineNotes, orderNotes){
+  return explicitService(lineNotes) || productDefaultService(name); // order-level notes never override
+}
+// Words that identify who or which service, not how to make or hand out the food.
+const IDENTITY_WORDS = new Set(['recess','lunch','for','and','the','a','an','of','to','my','our','order','orders','canteen','toronto','tas','kindy','kinder','kindergarten','class','grade','year','prep','school','adventist','primary']);
+function nameTokens(){
+  const bag = new Set();
+  for (const part of arguments) {
+    String(part || '').toLowerCase().split(/[^a-z0-9']+/).forEach(w => { if (w) bag.add(w); });
+  }
+  return bag;
+}
+function isIdentityOnly(text, bag){
+  const words = String(text || '').toLowerCase().split(/[^a-z0-9']+/).filter(Boolean);
+  if (!words.length) return true;
+  for (const w of words) {
+    if (w.length === 1 || /^\d+$/.test(w)) continue;
+    if (bag.has(w) || IDENTITY_WORDS.has(w)) continue;
+    // Shortened given name, e.g. "Abi" for Abigail. Three letters minimum so
+    // a real instruction word such as "no" is not swallowed.
+    const shortened = w.length >= 3 && [...bag].some(name => name.length > w.length && name.startsWith(w));
+    if (shortened) continue;
+    return false;
+  }
+  return true;
+}
+function lineRequest(item, person){
+  const curated = String(item.special || '').trim();
+  if (curated) return curated;
+  const note = String(item.lineNotes || '').trim();
+  if (!note) return '';
+  const bag = nameTokens(person && person.name, person && person.parent, item.child);
+  return isIdentityOnly(note, bag) ? '' : note;
+}
+function orderRequest(person){
+  const note = String(person && person.orderNotes || '').trim();
+  if (!note) return '';
+  const source = (typeof PEOPLE !== 'undefined' && PEOPLE.find(p => p.id === person.id)) || person;
+  const kids = (source.items || []).map(i => i.child);
+  const bag = nameTokens(source.name, source.parent, person.name, person.parent, ...kids);
+  return isIdentityOnly(note, bag) ? '' : note;
+}
+function addAggRequest(row, kind, text, who, qty){
+  if (!text) return;
+  const found = row.requests.find(r => r.kind === kind && r.text === text && r.who === who);
+  if (found) found.qty += qty;
+  else row.requests.push({ kind, text, who, qty });
+}
+function formatRequestFlag(r){
+  if (r.kind === 'order') return `Order note: ${r.text} (${r.who})`;
+  const prefix = r.qty === 1 ? '1 special request' : `${r.qty} special requests`;
+  return `${prefix}: ${r.text} (${r.who})`;
+}
+function requestFlagsHtml(requests){
+  return (requests || []).map(r => `<span class="prep-flag">${escapeHtml(formatRequestFlag(r))}</span>`).join('');
+}
+function collectPersonRequests(person){
+  const lines = [];
+  const order = orderRequest(person);
+  if (order) lines.push({ kind:'order', item:'', text:order, qty:1 });
+  const map = new Map();
+  for (const i of person.items || []) {
+    const text = lineRequest(i, person);
+    if (!text) continue;
+    const key = i.name + '\0' + text;
+    const prev = map.get(key) || { kind:'item', item:i.name, text, qty:0 };
+    prev.qty += i.qty || 1;
+    map.set(key, prev);
+  }
+  for (const v of map.values()) lines.push(v);
+  return lines;
+}
+function peopleWithRequests(){
+  return PEOPLE
+    .map(p => ({ p, lines: collectPersonRequests(p) }))
+    .filter(x => x.lines.length)
+    .sort((a, b) => a.p.name.localeCompare(b.p.name));
+}
+function expandItem(item, orderNotes){
+  const qty = Math.max(1, item.qty || 1);
+  const service = assignService(item.name, item.lineNotes, orderNotes);
+  const units = [];
+  for (let u = 1; u <= qty; u++) {
+    units.push({
+      ...item,
+      service,
+      qty: 1,
+      unit: u,
+      unitTotal: qty,
+      id: qty > 1 ? item.id + '-u' + u : item.id,
+    });
+  }
+  return units;
+}
+function expandPeople(people){
+  for (const p of people) {
+    const orderNotes = p.orderNotes || null;
+    p.items = p.items.flatMap(item => expandItem(item, orderNotes));
+  }
+}
+const PEOPLE = [
+  { id:'27198228', orderId:'27198228', dockets:['dockets/27198228.svg'], name:"Eloise & Grace", parent:"Melissa Whitson", pickup:"Tue 8 ASAP", items:[
+    { id:"27198228-acai-cup-0", qty:1, name:"Acai Cup" },
+    { id:"27198228-gf-banana-bread-1", qty:1, name:"GF Banana Bread", lineNotes:"For lunch" },
+    { id:"27198228-juicies-tube-wildberry-2", qty:1, name:"Juicies Tube (Wildberry)" },
+    { id:"27198228-loco-love-chewy-caramel-3", qty:1, name:"Loco Love (Chewy Caramel)" },
+    { id:"27198228-pasta-napolitana-sauce-whole-wheat-4", qty:1, name:"Pasta & Napolitana Sauce (Whole Wheat)" },
+  ]},
+  { id:'27206585', orderId:'27206585', dockets:['dockets/27206585.svg'], name:"Zivan", parent:"Belinda Muller", pickup:"Wed 9 9:00am", orderNotes:"Zivan Muller", items:[
+    { id:"27206585-fresh-fruit-mix-0", qty:1, name:"Fresh Fruit Mix", child:"Zivan" },
+    { id:"27206585-hemp-cheese-tomato-toastie-1", qty:1, name:"Hemp Cheese & Tomato Toastie", child:"Zivan" },
+    { id:"27206585-loco-love-chewy-caramel-2", qty:1, name:"Loco Love (Chewy Caramel)", child:"Zivan" },
+    { id:"27206585-nudi-juice-200ml-tropical-3", qty:1, name:"Nudi Juice 200ml (Tropical)", child:"Zivan" },
+  ]},
+  { id:'27210739', orderId:'27210739', dockets:['dockets/27210739.svg'], name:"Elijah", parent:"Diane Lapuz Hope", pickup:"Thu 10 9:00am", items:[
+    { id:"27210739-juicies-tube-tropical-0", qty:1, name:"Juicies Tube (Tropical)", child:"Elijah" },
+    { id:"27210739-pasta-napolitana-sauce-whole-wheat-1", qty:1, name:"Pasta & Napolitana Sauce (Whole Wheat)", child:"Elijah" },
+  ]},
+  { id:'27208115', orderId:'27208115', dockets:['dockets/27208115.svg'], name:"Maja Rees", parent:"Joel Rees", pickup:"Thu 10 9:00am", orderNotes:"Maja - Kindy", items:[
+    { id:"27208115-coconut-water-0", qty:1, name:"Coconut Water", child:"Maja" },
+    { id:"27208115-nacho-bowl-1", qty:1, name:"Nacho Bowl", child:"Maja" },
+  ]},
+  { id:'27202420', orderId:'27202420', dockets:['dockets/27202420.svg'], name:"Hannah Deves", parent:"Alexis Deves", pickup:"Thu 10 10:00am", items:[
+    { id:"27202420-juicies-tube-lemonade-0", qty:1, name:"Juicies Tube (Lemonade)", lineNotes:"Hannah Deves - Toronto", child:"Hannah" },
+    { id:"27202420-sausage-roll-1", qty:1, name:"Sausage Roll", lineNotes:"Hannah Deves - Toronto", child:"Hannah" },
+  ]},
+  { id:'27206640', orderId:'27206640', dockets:['dockets/27206640.svg'], name:"Hannah & Koen", parent:"Bronwyn Stafford", pickup:"Thu 10 10:30am", orderNotes:"Stafford", items:[
+    { id:"27206640-acai-cup-0", qty:1, name:"Acai Cup", lineNotes:"Koen lunch , no granola on top if possible.", child:"Koen" },
+    { id:"27206640-juicies-tube-wildberry-1-hannah", qty:1, name:"Juicies Tube (Wildberry)", lineNotes:"Hannah and Koen for recess", child:"Hannah" },
+    { id:"27206640-juicies-tube-wildberry-1-koen", qty:1, name:"Juicies Tube (Wildberry)", lineNotes:"Hannah and Koen for recess", child:"Koen" },
+    { id:"27206640-pies-creamy-mushroom-2", qty:1, name:"Pies (Creamy Mushroom)", lineNotes:"Hannah", child:"Hannah" },
+    { id:"27206640-tempeh-chips-sea-weed-3", qty:1, name:"Tempeh Chips (Sea Weed)", lineNotes:"Hannah", child:"Hannah" },
+  ]},
+  { id:'27217469', orderId:'27217469', dockets:['dockets/27217469.svg'], name:"Ariana & Emilia", parent:"Natasha Curnow", pickup:"Thu 10 11:00am", orderNotes:"Ariana and Emilia TAS Canteen order", items:[
+    { id:"27217469-gf-buckwheat-choc-chip-cookie-0", qty:1, name:"GF Buckwheat Choc Chip Cookie", lineNotes:"Emilia lunch", child:"Emilia" },
+    { id:"27217469-pasta-napolitana-sauce-whole-wheat-1", qty:1, name:"Pasta & Napolitana Sauce (Whole Wheat)", lineNotes:"Ariana lunch", child:"Ariana" },
+    { id:"27217469-tempeh-chips-sea-salt-2-ariana", qty:1, name:"Tempeh Chips (Sea Salt)", lineNotes:"Ariana and Emilia recess", child:"Ariana" },
+    { id:"27217469-tempeh-chips-sea-salt-2-emilia", qty:1, name:"Tempeh Chips (Sea Salt)", lineNotes:"Ariana and Emilia recess", child:"Emilia" },
+  ]},
+  { id:'27211586', orderId:'27211586', dockets:['dockets/27211586.svg'], name:"Tiana & Zion", parent:"Letitia Campbell", pickup:"Thu 10 11:00am", items:[
+    { id:"27211586-juicies-tube-lemonade-0", qty:2, name:"Juicies Tube (Lemonade)" },
+    { id:"27211586-refried-beans-toastie-1", qty:1, name:"Refried Beans Toastie" },
+    { id:"27211586-sausage-roll-2", qty:2, name:"Sausage Roll" },
+  ]},
+  { id:'27203033', orderId:'27203033', dockets:['dockets/27203033.svg'], name:"Layla & Sophia", parent:"Kelly Keegan", pickup:"Thu 10 12:30pm", orderNotes:"Layla - nachos Sophia - pasta", items:[
+    { id:"27203033-nacho-bowl-0", qty:1, name:"Nacho Bowl", child:"Layla" },
+    { id:"27203033-pasta-napolitana-sauce-gluten-free-1", qty:1, name:"Pasta & Napolitana Sauce (Gluten-free)", child:"Sophia" },
+  ]},
+  { id:'27222009', orderId:'27222009', dockets:['dockets/27222009.svg'], name:"Abigail & Mario", parent:"Karin Gonzalez", pickup:"Thu 10 1:00pm", items:[
+    { id:"27222009-gf-banana-bread-0", qty:1, name:"GF Banana Bread", lineNotes:"Mario P", child:"Mario" },
+    { id:"27222009-juicies-tube-lemonade-1", qty:1, name:"Juicies Tube (Lemonade)", lineNotes:"Abi P", child:"Abigail" },
+    { id:"27222009-nudi-juice-200ml-apple-2", qty:1, name:"Nudi Juice 200ml (Apple)", lineNotes:"Mario P", child:"Mario" },
+    { id:"27222009-refried-beans-toastie-3", qty:1, name:"Refried Beans Toastie", lineNotes:"Abi P", child:"Abigail" },
+  ]},
+  { id:'27214440', orderId:'27214440', dockets:['dockets/27214440.svg'], name:"Rosanna Smith", parent:"Rosanna Smith", pickup:"Thu 10 1:00pm", items:[
+    { id:"27214440-gf-buckwheat-choc-chip-cookie-0", qty:3, name:"GF Buckwheat Choc Chip Cookie" },
+    { id:"27214440-juicies-tube-wildberry-1", qty:2, name:"Juicies Tube (Wildberry)" },
+    { id:"27214440-juicies-tube-lemonade-2", qty:1, name:"Juicies Tube (Lemonade)" },
+  ]},
+];
+expandPeople(PEOPLE);
+// CREDIT BANK: persists across weekly pulls. Do not remove when swapping PEOPLE.
+// value is the unit price in AUD. Example entry (keep commented until a credit is real):
+// { id:'credit-YYYY-MM-DD-ORDERID', child:'Child Name', parent:'Parent Name', date:'YYYY-MM-DD', orderId:'ORDERID', items:[{qty:1, name:'Item name', value:1.00}], reason:'Absent, not picked up' },
+const CREDITS = [];
+document.getElementById('lastPull').textContent = 'Last pull: ' + LAST_PULL;
+let view = 'prep-recess';
+let searchQuery = '';
+let statusFilter = 'all';
+const MOVE_KEY = STORAGE_KEY + '-moves';
+const OBS_KEY = 'ff-canteen-tick-2026-09-24-observations';
+const OBS_KEY_PREV = 'ff-canteen-tick-2026-09-24-v2-observations';
+let done = loadDone();
+let observations = loadObs();
+let serviceMoves = loadMoves();
+function loadDone(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); } catch { return {}; } }
+function saveDone(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(done)); }
+function loadMoves(){ try { return JSON.parse(localStorage.getItem(MOVE_KEY)||'{}'); } catch { return {}; } }
+function saveMoves(){ localStorage.setItem(MOVE_KEY, JSON.stringify(serviceMoves)); }
+function loadObs(){
+  try {
+    const cur = localStorage.getItem(OBS_KEY);
+    if (cur) return JSON.parse(cur);
+    const prev = localStorage.getItem(OBS_KEY_PREV);
+    if (prev) { localStorage.setItem(OBS_KEY, prev); return JSON.parse(prev); }
+  } catch { /* keep empty */ }
+  return {};
+}
+function saveObs(){ localStorage.setItem(OBS_KEY, JSON.stringify(observations)); }
+const CREDIT_BANK_KEY = 'ff-canteen-credit-bank-v1';
+function loadCreditUsed(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(CREDIT_BANK_KEY) || '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return raw;
+  } catch { return {}; }
+}
+function saveCreditUsed(){ localStorage.setItem(CREDIT_BANK_KEY, JSON.stringify(creditUsed)); }
+let creditUsed = loadCreditUsed();
+function isPrepView(){ return view.startsWith('prep-'); }
+function isChecklistView(){ return view === 'ff-checklist'; }
+function isCreditView(){ return view === 'credit-bank'; }
+function serviceOfView(){ return view.endsWith('recess') ? 'recess' : 'lunch'; }
+function prepKey(svc, name){ return 'prep:' + svc + ':' + name; }
+function checklistKey(name){ return 'checklist:' + name; }
+const CHECKLIST_LETTUCE = 'Head of Lettuce';
+function effectiveService(item){
+  const moved = serviceMoves[item.id];
+  return (moved === 'lunch' || moved === 'recess') ? moved : item.service;
+}
+function findItem(id){
+  for (const p of PEOPLE) for (const i of p.items) if (i.id === id) return i;
+  return null;
+}
+function itemsForService(svc){
+  const out=[];
+  for (const p of PEOPLE){
+    const items=p.items.filter(i=>effectiveService(i)===svc);
+    if(items.length) out.push({...p, items});
+  }
+  out.sort((a,b)=>a.name.localeCompare(b.name));
+  return out;
+}
+function aggregatePrep(svc){
+  const map = new Map();
+  for (const p of PEOPLE){
+    const orderText = orderRequest(p);
+    for (const i of p.items){
+      if (effectiveService(i) !== svc) continue;
+      let row = map.get(i.name);
+      if (!row) { row = { id: prepKey(svc, i.name), name: i.name, qty: 0, requests: [] }; map.set(i.name, row); }
+      row.qty += i.qty;
+      addAggRequest(row, 'item', lineRequest(i, p), p.name, i.qty);
+      addAggRequest(row, 'order', orderText, p.name, i.qty);
+    }
+  }
+  return [...map.values()].sort((a,b) => a.name.localeCompare(b.name));
+}
+// Global stock list: every expanded unit once, across both services.
+// A service move only changes effectiveService; it does not copy the line,
+// so summing here cannot double-count. Always add 1 Head of Lettuce
+// (nacho-bowl ingredient), even when lettuce is never ordered on its own.
+function aggregateChecklist(){
+  const map = new Map();
+  for (const p of PEOPLE){
+    const orderText = orderRequest(p);
+    for (const i of p.items){
+      let row = map.get(i.name);
+      if (!row) { row = { id: checklistKey(i.name), name: i.name, qty: 0, requests: [] }; map.set(i.name, row); }
+      row.qty += i.qty;
+      addAggRequest(row, 'item', lineRequest(i, p), p.name, i.qty);
+      addAggRequest(row, 'order', orderText, p.name, i.qty);
+    }
+  }
+  let lettuce = map.get(CHECKLIST_LETTUCE);
+  if (!lettuce) {
+    lettuce = { id: checklistKey(CHECKLIST_LETTUCE), name: CHECKLIST_LETTUCE, qty: 0, requests: [] };
+    map.set(CHECKLIST_LETTUCE, lettuce);
+  }
+  lettuce.qty += 1;
+  return [...map.values()].sort((a,b) => a.name.localeCompare(b.name));
+}
+// Buy-list rows on the FF Checklist. Item name only. Ticks share the weekly storage key.
+const RESTOCK_TO_BUY = [
+  "Detergent",
+  "Corn chips",
+  "Tomato sauce (extra)",
+  "Lettuce (extra)",
+  "Small paper cups (for chickpea puffs)",
+];
+function restockKey(name){ return 'restock:' + name; }
+function restockHtml(){
+  const rows = RESTOCK_TO_BUY.map(name => {
+    const id = restockKey(name);
+    const isDone = !!done[id];
+    return `<label class="prep-row restock-row ${isDone?'done':''}">
+      <span class="prep-body"><span class="prep-name">${escapeHtml(name)}</span></span>
+      <input type="checkbox" data-id="${escapeHtml(id)}" ${isDone?'checked':''}/>
+    </label>`;
+  }).join('');
+  return `<h2 class="restock-head">Restock to buy</h2>${rows}`;
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function formatAud(n){
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  return '$' + v.toFixed(2);
+}
+function formatCreditDate(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return String(iso || '');
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return new Intl.DateTimeFormat('en-AU', {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
+  }).format(d);
+}
+function creditLineValue(item){
+  return (Number(item && item.qty) || 0) * (Number(item && item.value) || 0);
+}
+function creditEntryValue(entry){
+  return (entry.items || []).reduce((sum, item) => sum + creditLineValue(item), 0);
+}
+function creditIsUsed(entry){ return !!(entry && creditUsed[entry.id]); }
+function creditGrandTotal(){
+  return (CREDITS || []).reduce((sum, entry) => creditIsUsed(entry) ? sum : sum + creditEntryValue(entry), 0);
+}
+function creditGroups(){
+  const map = new Map();
+  for (const entry of CREDITS || []) {
+    const child = entry.child || 'Unknown';
+    if (!map.has(child)) map.set(child, { child, entries: [] });
+    map.get(child).entries.push(entry);
+  }
+  const groups = [...map.values()];
+  for (const g of groups) {
+    g.entries.sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
+  }
+  groups.sort((a, b) => a.child.localeCompare(b.child, 'en'));
+  return groups;
+}
+function filterCreditGroups(groups, q){
+  if (!q) return groups;
+  return groups.map(g => {
+    const childHit = g.child.toLowerCase().includes(q);
+    const parentHit = g.entries.some(e => String(e.parent || '').toLowerCase().includes(q));
+    if (childHit || parentHit) return g;
+    const entries = g.entries.filter(e => {
+      if (String(e.reason || '').toLowerCase().includes(q)) return true;
+      if (String(e.orderId || '').toLowerCase().includes(q)) return true;
+      return (e.items || []).some(it => String(it.name || '').toLowerCase().includes(q));
+    });
+    return entries.length ? { child: g.child, entries } : null;
+  }).filter(Boolean);
+}
+function creditParents(entries){
+  const names = [];
+  for (const e of entries) {
+    const p = String(e.parent || '').trim();
+    if (p && !names.includes(p)) names.push(p);
+  }
+  return names.join(' · ');
+}
+function creditDocketButton(entry){
+  const orderId = String(entry.orderId || '').trim();
+  if (!orderId) return '';
+  const path = 'dockets/' + orderId + '.svg';
+  return `<div class="credit-docket"><button type="button" class="btn-docket" data-dockets="${escapeHtml(JSON.stringify([path]))}" data-docket-name="${escapeHtml(entry.child || 'Credit')}">View docket</button></div>`;
+}
+function creditEntryHtml(entry){
+  const used = creditIsUsed(entry);
+  const items = (entry.items || []).map(it => {
+    const qty = Number(it.qty) || 0;
+    const unit = Number(it.value) || 0;
+    const line = creditLineValue(it);
+    const each = qty > 1 ? ` (${formatAud(unit)} each)` : '';
+    const label = qty + ' × ' + (it.name || '');
+    return `<div class="credit-item-line"><span>${escapeHtml(label)}</span><span>${escapeHtml(formatAud(line) + each)}</span></div>`;
+  }).join('');
+  return `<article class="credit-entry${used ? ' used' : ''}">
+    <div class="credit-entry-top">
+      <div class="credit-date">${escapeHtml(formatCreditDate(entry.date))}</div>
+      <label class="credit-used">
+        <input type="checkbox" data-credit-id="${escapeHtml(entry.id)}" ${used ? 'checked' : ''} aria-label="Used"/>
+        Used
+      </label>
+    </div>
+    <div class="credit-strike">
+      ${items}
+      ${entry.reason ? `<div class="credit-reason">${escapeHtml(entry.reason)}</div>` : ''}
+    </div>
+    ${creditDocketButton(entry)}
+  </article>`;
+}
+function renderCreditBank(list){
+  const total = formatAud(creditGrandTotal());
+  const q = searchQuery.trim().toLowerCase();
+  const groups = filterCreditGroups(creditGroups(), q);
+  const totalHtml = `<div class="credit-total"><span class="credit-total-label">Total credit</span><span class="credit-total-amt" id="creditGrandTotal">${total}</span></div>`;
+  if (!groups.length) {
+    const empty = (CREDITS || []).length
+      ? `No matches for “${escapeHtml(searchQuery.trim())}”`
+      : 'No credits yet';
+    list.innerHTML = totalHtml + `<div class="no-match">${empty}</div>`;
+    return;
+  }
+  const cards = groups.map(g => {
+    const held = g.entries.reduce((sum, entry) => creditIsUsed(entry) ? sum : sum + creditEntryValue(entry), 0);
+    const parent = creditParents(g.entries);
+    return `<section class="child">
+      <div class="child-head"><div class="child-head-text">
+        <div class="child-name">${escapeHtml(g.child)}</div>
+        ${parent ? `<div class="child-meta">Parent: ${escapeHtml(parent)}</div>` : ''}
+      </div></div>
+      ${g.entries.map(creditEntryHtml).join('')}
+      <div class="credit-child-total"><span>Credit</span><span>${formatAud(held)}</span></div>
+    </section>`;
+  }).join('');
+  list.innerHTML = totalHtml + cards;
+}
+function render(){
+  const list=document.getElementById('list');
+  document.body.classList.toggle('mode-prep', isPrepView());
+  document.body.classList.toggle('mode-checklist', isChecklistView());
+  document.body.classList.toggle('mode-credit', isCreditView());
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===view));
+
+  if (isCreditView()) {
+    renderCreditBank(list);
+    return;
+  }
+
+  if (isPrepView() || isChecklistView()) {
+    const checklist = isChecklistView();
+    let rows = checklist ? aggregateChecklist() : aggregatePrep(serviceOfView());
+    let svcTotal = 0, svcChecked = 0;
+    for (const r of rows) { svcTotal += r.qty; if (done[r.id]) svcChecked += r.qty; }
+    const verb = checklist ? 'checked' : 'prepped';
+    document.getElementById('progText').textContent = `${svcChecked} / ${svcTotal} ${verb}`;
+    document.getElementById('leftText').textContent = svcTotal ? `${svcTotal - svcChecked} left` : '';
+    document.getElementById('progBar').style.width = svcTotal ? `${(svcChecked/svcTotal)*100}%` : '0%';
+
+    // Checklist chrome hides the filter chips, so always show the full global list.
+    if (!checklist) {
+      if (statusFilter === 'incomplete') rows = rows.filter(r => !done[r.id]);
+      else if (statusFilter === 'complete') rows = rows.filter(r => !!done[r.id]);
+    }
+
+    if (!rows.length) {
+      const empty = checklist
+        ? 'Nothing on the checklist'
+        : (statusFilter==='complete'?'Nothing marked prepped yet':statusFilter==='incomplete'?'All prep items done':'Nothing to prep');
+      list.innerHTML = `<div class="no-match">${empty}</div>`;
+      return;
+    }
+    let html = rows.map(r => {
+      const isDone = !!done[r.id];
+      const flags = requestFlagsHtml(r.requests);
+      return `<label class="prep-row ${isDone?'done':''}${flags?' has-request':''}">
+        <span class="prep-qty">${r.qty}</span>
+        <span class="prep-body">
+          <span class="prep-name">${escapeHtml(r.name)}</span>
+          ${flags}
+        </span>
+        <input type="checkbox" data-id="${escapeHtml(r.id)}" ${isDone?'checked':''}/>
+      </label>`;
+    }).join('');
+    if (checklist) html += restockHtml();
+    list.innerHTML = html;
+    return;
+  }
+
+  const service = serviceOfView();
+  let groups=itemsForService(service);
+  const q = searchQuery.trim().toLowerCase();
+  const serviceAll = groups;
+  let svcTotal = 0, svcChecked = 0;
+  for (const g of serviceAll) for (const i of g.items) { svcTotal += i.qty; if (done[i.id]) svcChecked += i.qty; }
+  if (q) {
+    groups = groups.map(g => {
+      const parentHit = (g.parent||'').toLowerCase().includes(q);
+      const nameHit = (g.name||'').toLowerCase().includes(q);
+      const orderHit = (g.orderNotes||'').toLowerCase().includes(q);
+      const items = g.items.filter(i =>
+        parentHit || nameHit || orderHit ||
+        (i.name||'').toLowerCase().includes(q) ||
+        (i.special||'').toLowerCase().includes(q) ||
+        (i.lineNotes||'').toLowerCase().includes(q) ||
+        (i.child||'').toLowerCase().includes(q)
+      );
+      if (parentHit || nameHit || orderHit) return { ...g, items: g.items };
+      return { ...g, items };
+    }).filter(g => g.items.length);
+  }
+  if (statusFilter === 'incomplete') {
+    groups = groups.map(g => ({
+      ...g,
+      items: g.items.filter(i => !done[i.id])
+    })).filter(g => g.items.length);
+  } else if (statusFilter === 'complete') {
+    groups = groups.map(g => ({
+      ...g,
+      items: g.items.filter(i => !!done[i.id])
+    })).filter(g => g.items.length);
+  }
+  document.getElementById('progText').textContent=`${svcChecked} / ${svcTotal} handed out`;
+  document.getElementById('leftText').textContent=svcTotal?`${svcTotal-svcChecked} left`:'';
+  document.getElementById('progBar').style.width=svcTotal?`${(svcChecked/svcTotal)*100}%`:'0%';
+  if (!groups.length) {
+    let emptyMsg = 'Nothing in this service';
+    if (q && statusFilter !== 'all') emptyMsg = `No ${statusFilter} matches for “${escapeHtml(searchQuery.trim())}”`;
+    else if (q) emptyMsg = `No matches for “${escapeHtml(searchQuery.trim())}”`;
+    else if (statusFilter === 'incomplete') emptyMsg = 'All items in this service are complete';
+    else if (statusFilter === 'complete') emptyMsg = 'No completed items in this service yet';
+    list.innerHTML = `<div class="no-match">${emptyMsg}</div>`;
+    return;
+  }
+  list.innerHTML=groups.map(g=>{
+    const allDone=g.items.every(i=>done[i.id]);
+    const meta=[g.parent?`Parent: ${g.parent}`:null, g.pickup?`Pickup ${g.pickup}`:null].filter(Boolean).join(' · ');
+    const badge=g.missing?'<span class="badge">WAS MISSING</span>':'';
+    const rows=g.items.map(i=>{
+      const isDone=!!done[i.id];
+      const svcNow = effectiveService(i);
+      const other = svcNow === 'recess' ? 'lunch' : 'recess';
+      const otherLabel = other === 'lunch' ? 'Lunch' : 'Recess';
+      const childTag = i.child ? `<span class="child-tag">${escapeHtml(i.child)}</span>` : '';
+      const unitTag = i.unitTotal > 1 ? `<span class="unit-tag">${i.unit} of ${i.unitTotal}</span>` : '';
+      const movedHint = (serviceMoves[i.id] && serviceMoves[i.id] !== i.service)
+        ? `<span class="moved-hint">moved from ${escapeHtml(i.service)}</span>` : '';
+      const request = lineRequest(i, g);
+      const special = request
+        ? `<span class="special"><span class="special-kicker">Special request</span>${escapeHtml(request)}</span>`
+        : '';
+      return `<div class="item ${isDone?'done':''}${request?' has-request':''}">
+        <label class="item-main">
+          <input type="checkbox" data-id="${escapeHtml(i.id)}" ${isDone?'checked':''}/>
+          <span class="label-col">
+            <span class="label">${unitTag}${childTag}${escapeHtml(i.name)}${movedHint}</span>
+            ${special}
+          </span>
+        </label>
+        <button type="button" class="btn-move" data-move-id="${escapeHtml(i.id)}" data-move-to="${other}" aria-label="Move ${escapeHtml(i.name)} to ${otherLabel}">→ ${otherLabel}</button>
+      </div>`;
+    }).join('');
+        const obsVal = observations[g.id] || '';
+    const obsClass = obsVal.trim() ? 'has-text' : '';
+    const orderId = g.orderId || g.id;
+    const dockets = Array.isArray(g.dockets) ? g.dockets : (orderId ? ['dockets/' + orderId + '.svg'] : []); // dockets:[] = no screenshot
+    const docketBtn = dockets.length
+      ? `<button type="button" class="btn-docket" data-dockets="${escapeHtml(JSON.stringify(dockets))}" data-docket-name="${escapeHtml(g.name)}">View docket</button>`
+      : '';
+    const orderNote = orderRequest(g);
+    const orderBanner = orderNote
+      ? `<div class="order-request"><span class="special-kicker">Order note</span>${escapeHtml(orderNote)}</div>`
+      : '';
+    const anyRequest = !!(orderNote || g.items.some(i => lineRequest(i, g)));
+    return `<section class="child ${allDone?'complete':''} ${g.missing?'missing':''}${anyRequest?' has-request':''}" data-person="${g.id}">
+      <div class="child-head"><div class="child-head-text"><div class="child-name">${escapeHtml(g.name)}${badge}</div>
+      ${meta?`<div class="child-meta">${escapeHtml(meta)}</div>`:''}</div>${docketBtn}</div>
+      ${orderBanner}
+      ${rows}
+      <div class="obs-wrap">
+        <label for="obs-${g.id}">Observations</label>
+        <textarea id="obs-${g.id}" class="${obsClass}" data-person="${g.id}" placeholder="Notes for this order…">${escapeHtml(obsVal)}</textarea>
+      </div>
+    </section>`;
+  }).join('');
+}
+document.getElementById('list').addEventListener('change',e=>{
+  const t=e.target; if(!t.matches('input[type=checkbox][data-id]')) return;
+  if(t.checked) done[t.dataset.id]=true; else delete done[t.dataset.id];
+  saveDone(); render();
+});
+document.getElementById('list').addEventListener('change', e => {
+  const t = e.target;
+  if (!t.matches('input[type=checkbox][data-credit-id]')) return;
+  const id = t.dataset.creditId;
+  if (!id) return;
+  if (t.checked) creditUsed[id] = true;
+  else delete creditUsed[id];
+  saveCreditUsed();
+  render();
+});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{ view=btn.dataset.view; render(); }));
+
+document.getElementById('search').addEventListener('input', (e) => {
+  searchQuery = e.target.value || '';
+  render();
+});
+document.querySelectorAll('.filter-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    statusFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-chip').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+});
+
+document.getElementById('list').addEventListener('input', (e) => {
+  const t = e.target;
+  if (!t.matches('textarea[data-person]')) return;
+  const id = t.dataset.person;
+  const val = t.value;
+  if (val.trim()) { observations[id] = val; t.classList.add('has-text'); }
+  else { delete observations[id]; t.classList.remove('has-text'); }
+  saveObs();
+});
+
+function formatReportDate(d) {
+  return d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+function entriesWithObs() {
+  return PEOPLE
+    .map(p => ({ p, note: (observations[p.id] || '').trim() }))
+    .filter(x => x.note)
+    .sort((a, b) => a.p.name.localeCompare(b.p.name));
+}
+function requestReportHtml() {
+  const rows = peopleWithRequests();
+  if (!rows.length) return '';
+  return `<h2>Customer special requests</h2>` + rows.map(({ p, lines }) => {
+    const meta = [p.parent ? 'Parent: ' + p.parent : null, p.pickup ? 'Pickup ' + p.pickup : null].filter(Boolean).join(' · ');
+    const body = lines.map(r => {
+      if (r.kind === 'order') return `<div class="note"><span class="special-kicker">Order note</span>${escapeHtml(r.text)}</div>`;
+      const qty = r.qty > 1 ? ` ×${r.qty}` : '';
+      return `<div class="note"><span class="special-kicker">${escapeHtml(r.item + qty)}</span>${escapeHtml(r.text)}</div>`;
+    }).join('');
+    return `<article class="obs-entry request-entry">
+      <div class="who">${escapeHtml(p.name)}${p.missing ? ' <span class="badge">WAS MISSING</span>' : ''}</div>
+      ${meta ? `<div class="who-meta">${escapeHtml(meta)}</div>` : ''}
+      ${body}
+    </article>`;
+  }).join('');
+}
+function buildReportText() {
+  const lines = [];
+  const now = new Date();
+  const reqRows = peopleWithRequests();
+  if (reqRows.length) {
+    lines.push('Customer special requests — ' + formatReportDate(now));
+    lines.push('');
+    for (const { p, lines: reqs } of reqRows) {
+      const meta = [p.parent ? 'Parent: ' + p.parent : null, p.pickup ? 'Pickup ' + p.pickup : null].filter(Boolean).join(' · ');
+      lines.push(p.name);
+      if (meta) lines.push(meta);
+      for (const r of reqs) {
+        if (r.kind === 'order') lines.push('Order note: ' + r.text);
+        else lines.push(r.item + (r.qty > 1 ? ' x' + r.qty : '') + ': ' + r.text);
+      }
+      lines.push('');
+    }
+  }
+  lines.push('Observations — ' + formatReportDate(now));
+  lines.push('Generated: ' + now.toLocaleString('en-AU'));
+  lines.push('');
+  const rows = entriesWithObs();
+  if (!rows.length) {
+    lines.push('(No observations entered yet.)');
+  } else {
+    for (const { p, note } of rows) {
+      const meta = [p.parent ? 'Parent: ' + p.parent : null, p.pickup ? 'Pickup ' + p.pickup : null].filter(Boolean).join(' · ');
+      lines.push(p.name);
+      if (meta) lines.push(meta);
+      lines.push(note);
+      lines.push('');
+    }
+  }
+  return lines.join('\n').trim() + '\n';
+}
+function openReport() {
+  const now = new Date();
+  document.getElementById('reportDate').textContent = formatReportDate(now);
+  const box = document.getElementById('reportEntries');
+  const rows = entriesWithObs();
+  const requests = requestReportHtml();
+  if (!rows.length) {
+    box.innerHTML = requests + '<div class="report-empty">No observations yet.<br/>Add notes under each order, then come back here.</div>';
+  } else {
+    box.innerHTML = requests + rows.map(({ p, note }) => {
+      const meta = [p.parent ? 'Parent: ' + p.parent : null, p.pickup ? 'Pickup ' + p.pickup : null].filter(Boolean).join(' · ');
+      return `<article class="obs-entry">
+        <div class="who">${escapeHtml(p.name)}${p.missing ? ' <span class="badge">WAS MISSING</span>' : ''}</div>
+        ${meta ? `<div class="who-meta">${escapeHtml(meta)}</div>` : ''}
+        <div class="note">${escapeHtml(note)}</div>
+      </article>`;
+    }).join('');
+  }
+  document.body.classList.add('view-report');
+  window.scrollTo(0, 0);
+}
+function closeReport() {
+  document.body.classList.remove('view-report');
+  }
+document.getElementById('btnReport').addEventListener('click', openReport);
+document.getElementById('btnBackTick').addEventListener('click', closeReport);
+document.getElementById('btnCopyReport').addEventListener('click', async () => {
+  const text = buildReportText();
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('Report copied');
+  } catch {
+    prompt('Copy report:', text);
+  }
+});
+document.getElementById('btnDownloadReport').addEventListener('click', () => {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'canteen-observations-2026-11-26.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+
+
+
+function openDocketLightbox(paths, title) {
+  const box = document.getElementById('docketLightbox');
+  const imgs = document.getElementById('lbImgs');
+  document.getElementById('lbTitle').textContent = title ? ('Docket · ' + title) : 'Docket';
+  imgs.innerHTML = (paths||[]).map(src => `<img src="${escapeHtml(src)}" alt="Canteen order screenshot"/>`).join('');
+  imgs.querySelectorAll('img').forEach(img => {
+    img.addEventListener('error', () => {
+      const note = document.createElement('p');
+      note.className = 'no-match';
+      note.textContent = 'Order screenshot not loaded yet';
+      img.replaceWith(note);
+    });
+  });
+  box.classList.add('open');
+  box.setAttribute('aria-hidden', 'false');
+}
+function closeDocketLightbox() {
+  const box = document.getElementById('docketLightbox');
+  box.classList.remove('open');
+  box.setAttribute('aria-hidden', 'true');
+  document.getElementById('lbImgs').innerHTML = '';
+}
+document.getElementById('list').addEventListener('click', (e) => {
+  const moveBtn = e.target.closest('.btn-move');
+  if (moveBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    const id = moveBtn.dataset.moveId;
+    const to = moveBtn.dataset.moveTo;
+    const item = findItem(id);
+    if (!item || (to !== 'lunch' && to !== 'recess')) return;
+    if (to === item.service) delete serviceMoves[id];
+    else serviceMoves[id] = to;
+    saveMoves();
+    render();
+    return;
+  }
+  const btn = e.target.closest('.btn-docket');
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  let paths = [];
+  try { paths = JSON.parse(btn.dataset.dockets || '[]'); } catch {}
+  openDocketLightbox(paths, btn.dataset.docketName || '');
+});
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#lbClose')) {
+    e.preventDefault();
+    e.stopPropagation();
+    closeDocketLightbox();
+    return;
+  }
+  if (e.target.id === 'docketLightbox') closeDocketLightbox();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeDocketLightbox();
+});
+
+render();
+</script>
+
+</body>
+</html>
